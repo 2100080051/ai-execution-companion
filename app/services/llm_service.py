@@ -1,18 +1,24 @@
-"""LLM service for AI interactions."""
+"""LLM service for AI interactions - supports multiple providers."""
 
 import os
 from groq import Groq
+import requests
 import json
 
-client = Groq(api_key=os.getenv("GROQ_API_KEY", ""))
+# Initialize Groq client
+groq_client = Groq(api_key=os.getenv("GROQ_API_KEY", ""))
+
+# NVIDIA/Mistral configuration
+NVIDIA_API_KEY = os.getenv("NVIDIA_API_KEY", "")
+NVIDIA_MODEL = os.getenv("NVIDIA_MODEL", "mistralai/mistral-large-3-675b-instruct-2512")
 
 
 class LLMService:
-    """Service for LLM interactions via Groq API."""
+    """Service for LLM interactions via Groq API and NVIDIA/Mistral API."""
     
     @staticmethod
     def generate_roadmap(goal_title: str, goal_description: str) -> dict:
-        """Generate an 8-milestone roadmap using LLM."""
+        """Generate an 8-milestone roadmap using LLM (Groq by default)."""
         prompt = f"""
         Goal: {goal_title}
         Description: {goal_description}
@@ -26,13 +32,14 @@ class LLMService:
         """
         
         try:
-            message = client.messages.create(
-                model="mixtral-8x7b-32768",
+            # Try Groq first
+            message = groq_client.chat.completions.create(
+                model="llama-3.1-70b-versatile",
                 max_tokens=1024,
                 messages=[{"role": "user", "content": prompt}]
             )
             
-            response_text = message.content[0].text
+            response_text = message.choices[0].message.content
             
             # Try to parse as JSON
             try:
@@ -53,6 +60,7 @@ class LLMService:
             
             return result
         except Exception as e:
+            # Fallback roadmap
             return {
                 "milestone_1": "Research and plan",
                 "milestone_2": "Setup and prepare",
@@ -62,7 +70,87 @@ class LLMService:
                 "milestone_6": "Testing and validation",
                 "milestone_7": "Optimization",
                 "milestone_8": "Completion and reflection",
-                "summary": f"Roadmap generation error: {str(e)}"
+                "summary": f"Roadmap (LLM error: {str(e)[:50]})"
+            }
+    
+    @staticmethod
+    def generate_roadmap_nvidia(goal_title: str, goal_description: str) -> dict:
+        """Generate roadmap using NVIDIA/Mistral API (alternative)."""
+        prompt = f"""
+        Goal: {goal_title}
+        Description: {goal_description}
+        
+        Create a detailed 8-step roadmap for achieving this goal. 
+        Provide specific, actionable milestones.
+        
+        Format your response as JSON with:
+        - milestone_1 through milestone_8 (strings)
+        - summary (brief overview)
+        """
+        
+        try:
+            headers = {
+                "Authorization": f"Bearer {NVIDIA_API_KEY}",
+                "Content-Type": "application/json"
+            }
+            
+            payload = {
+                "model": NVIDIA_MODEL,
+                "messages": [{"role": "user", "content": prompt}],
+                "temperature": 0.7,
+                "max_tokens": 1024
+            }
+            
+            response = requests.post(
+                "https://integrate.api.nvidia.com/v1/chat/completions",
+                headers=headers,
+                json=payload,
+                timeout=60
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                response_text = data['choices'][0]['message']['content']
+                
+                try:
+                    result = json.loads(response_text)
+                except json.JSONDecodeError:
+                    result = {
+                        "milestone_1": "Research and plan",
+                        "milestone_2": "Setup and prepare",
+                        "milestone_3": "Initial implementation",
+                        "milestone_4": "First iteration complete",
+                        "milestone_5": "Refinement phase",
+                        "milestone_6": "Testing and validation",
+                        "milestone_7": "Optimization",
+                        "milestone_8": "Completion and reflection",
+                        "summary": response_text
+                    }
+                
+                return result
+            else:
+                return {
+                    "milestone_1": "Research and plan",
+                    "milestone_2": "Setup and prepare",
+                    "milestone_3": "Initial implementation",
+                    "milestone_4": "First iteration complete",
+                    "milestone_5": "Refinement phase",
+                    "milestone_6": "Testing and validation",
+                    "milestone_7": "Optimization",
+                    "milestone_8": "Completion and reflection",
+                    "summary": f"NVIDIA API error: {response.status_code}"
+                }
+        except Exception as e:
+            return {
+                "milestone_1": "Research and plan",
+                "milestone_2": "Setup and prepare",
+                "milestone_3": "Initial implementation",
+                "milestone_4": "First iteration complete",
+                "milestone_5": "Refinement phase",
+                "milestone_6": "Testing and validation",
+                "milestone_7": "Optimization",
+                "milestone_8": "Completion and reflection",
+                "summary": f"Roadmap generation error: {str(e)[:50]}"
             }
     
     @staticmethod
@@ -72,7 +160,7 @@ class LLMService:
         energy_level: int,
         obstacles: str = None
     ) -> dict:
-        """Generate AI feedback for a check-in."""
+        """Generate AI feedback for a check-in using Groq."""
         prompt = f"""
         Goal: {goal_title}
         Progress: {progress_description}
@@ -88,13 +176,13 @@ class LLMService:
         """
         
         try:
-            message = client.messages.create(
-                model="mixtral-8x7b-32768",
+            message = groq_client.chat.completions.create(
+                model="llama-3.1-70b-versatile",
                 max_tokens=512,
                 messages=[{"role": "user", "content": prompt}]
             )
             
-            feedback_text = message.content[0].text
+            feedback_text = message.choices[0].message.content
             
             return {
                 "feedback": feedback_text,
@@ -118,7 +206,7 @@ class LLMService:
     
     @staticmethod
     def analyze_user_patterns(checkins: list) -> dict:
-        """Analyze user patterns from check-ins."""
+        """Analyze user patterns from check-ins using Groq."""
         if not checkins:
             return {
                 "summary": "No check-in data available",
@@ -147,13 +235,13 @@ class LLMService:
         """
         
         try:
-            message = client.messages.create(
-                model="mixtral-8x7b-32768",
+            message = groq_client.chat.completions.create(
+                model="llama-3.1-70b-versatile",
                 max_tokens=512,
                 messages=[{"role": "user", "content": prompt}]
             )
             
-            response_text = message.content[0].text
+            response_text = message.choices[0].message.content
             
             return {
                 "summary": response_text,
@@ -170,3 +258,4 @@ class LLMService:
                 "challenges": ["Energy variations"],
                 "recommended_focus": "Sustain momentum"
             }
+

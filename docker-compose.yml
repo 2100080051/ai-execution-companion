@@ -5,15 +5,15 @@ services:
     image: postgres:16-alpine
     container_name: ai_companion_postgres
     environment:
-      POSTGRES_USER: ai_user
-      POSTGRES_PASSWORD: ai_password
-      POSTGRES_DB: ai_companion
+      POSTGRES_USER: ai_execution
+      POSTGRES_PASSWORD: nani2906
+      POSTGRES_DB: ai_execution_companion
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ai_user"]
+      test: ["CMD-SHELL", "pg_isready -U ai_execution"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -27,8 +27,10 @@ services:
       postgres:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgresql://ai_user:ai_password@postgres:5432/ai_companion
+      DATABASE_URL: postgresql://ai_execution:nani2906@postgres:5432/ai_execution_companion
       GROQ_API_KEY: ${GROQ_API_KEY}
+      NVIDIA_API_KEY: ${NVIDIA_API_KEY}
+      NVIDIA_MODEL: ${NVIDIA_MODEL}
       SECRET_KEY: ${SECRET_KEY}
     ports:
       - "8000:8000"
