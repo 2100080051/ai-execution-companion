@@ -21,7 +21,7 @@ def test_groq_api():
         client = Groq(api_key=api_key)
         
         message = client.chat.completions.create(
-            model="llama-3.1-70b-versatile",
+            model="llama-3.3-70b-versatile",
             messages=[
                 {"role": "user", "content": "Say 'Groq API is working!' in one sentence."}
             ],
@@ -74,7 +74,7 @@ def test_nvidia_mistral_api():
             "https://integrate.api.nvidia.com/v1/chat/completions",
             headers=headers,
             json=payload,
-            timeout=60
+            timeout=120
         )
         
         if response.status_code == 200:

@@ -34,7 +34,7 @@ class LLMService:
         try:
             # Try Groq first
             message = groq_client.chat.completions.create(
-                model="llama-3.1-70b-versatile",
+                model="llama-3.3-70b-versatile",
                 max_tokens=1024,
                 messages=[{"role": "user", "content": prompt}]
             )
@@ -177,7 +177,7 @@ class LLMService:
         
         try:
             message = groq_client.chat.completions.create(
-                model="llama-3.1-70b-versatile",
+                model="llama-3.3-70b-versatile",
                 max_tokens=512,
                 messages=[{"role": "user", "content": prompt}]
             )
@@ -236,7 +236,7 @@ class LLMService:
         
         try:
             message = groq_client.chat.completions.create(
-                model="llama-3.1-70b-versatile",
+                model="llama-3.3-70b-versatile",
                 max_tokens=512,
                 messages=[{"role": "user", "content": prompt}]
             )

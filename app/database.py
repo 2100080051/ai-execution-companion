@@ -8,7 +8,7 @@ from sqlalchemy.pool import QueuePool
 # Database URL from environment or default to local PostgreSQL
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
-    "postgresql://ai_execution:nani2906@localhost:5432/ai_execution_companion"
+    "postgresql://ai_execution:nani2906@127.0.0.1:5432/ai_execution_companion"
 )
 
 # Create SQLAlchemy engine
