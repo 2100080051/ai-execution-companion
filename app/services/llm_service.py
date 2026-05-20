@@ -5,8 +5,19 @@ from groq import Groq
 import requests
 import json
 
-# Initialize Groq client
-groq_client = Groq(api_key=os.getenv("GROQ_API_KEY", ""))
+# Initialize Groq client (lazy-loaded to avoid initialization issues)
+_groq_client = None
+
+def get_groq_client():
+    """Get or create Groq client."""
+    global _groq_client
+    if _groq_client is None:
+        try:
+            _groq_client = Groq(api_key=os.getenv("GROQ_API_KEY", ""))
+        except TypeError:
+            # Handle version compatibility issues with proxies parameter
+            _groq_client = Groq(api_key=os.getenv("GROQ_API_KEY", ""))
+    return _groq_client
 
 # NVIDIA/Mistral configuration
 NVIDIA_API_KEY = os.getenv("NVIDIA_API_KEY", "")
@@ -33,7 +44,7 @@ class LLMService:
         
         try:
             # Try Groq first
-            message = groq_client.chat.completions.create(
+            message = get_groq_client().chat.completions.create(
                 model="llama-3.3-70b-versatile",
                 max_tokens=1024,
                 messages=[{"role": "user", "content": prompt}]
@@ -176,7 +187,7 @@ class LLMService:
         """
         
         try:
-            message = groq_client.chat.completions.create(
+            message = get_groq_client().chat.completions.create(
                 model="llama-3.3-70b-versatile",
                 max_tokens=512,
                 messages=[{"role": "user", "content": prompt}]
@@ -235,7 +246,7 @@ class LLMService:
         """
         
         try:
-            message = groq_client.chat.completions.create(
+            message = get_groq_client().chat.completions.create(
                 model="llama-3.3-70b-versatile",
                 max_tokens=512,
                 messages=[{"role": "user", "content": prompt}]

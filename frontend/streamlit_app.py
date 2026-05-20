@@ -98,7 +98,12 @@ def show_login_page():
                     
                     if success:
                         st.session_state.jwt_token = response.get("access_token")
-                        st.session_state.user = response.get("user")
+                        # Construct user object from response fields
+                        st.session_state.user = {
+                            "id": response.get("user_id"),
+                            "email": response.get("email"),
+                            "full_name": response.get("full_name")
+                        }
                         st.session_state.current_page = "dashboard"
                         st.success("✅ Logged in successfully!")
                         st.rerun()
@@ -147,7 +152,12 @@ def show_signup_page():
                     
                     if success:
                         st.session_state.jwt_token = response.get("access_token")
-                        st.session_state.user = response.get("user")
+                        # Construct user object from response fields
+                        st.session_state.user = {
+                            "id": response.get("user_id"),
+                            "email": response.get("email"),
+                            "full_name": response.get("full_name")
+                        }
                         st.session_state.current_page = "dashboard"
                         st.success("✅ Account created and logged in!")
                         st.rerun()
@@ -163,7 +173,8 @@ def show_signup_page():
 # Main dashboard pages
 def show_dashboard_page():
     """Display main dashboard"""
-    st.title(f"🎯 Welcome, {st.session_state.user.get('full_name', 'User')}")
+    user_name = st.session_state.user.get('full_name', 'User') if st.session_state.user else 'User'
+    st.title(f"🎯 Welcome, {user_name}")
     
     # Sidebar with navigation
     with st.sidebar:
@@ -429,13 +440,13 @@ def show_profile_page():
     
     user = st.session_state.user
     
-    if user:
+    if user and isinstance(user, dict):
         col1, col2 = st.columns(2)
         
         with col1:
             st.write(f"**Full Name:** {user.get('full_name', 'N/A')}")
             st.write(f"**Email:** {user.get('email', 'N/A')}")
-            st.write(f"**Member Since:** {user.get('created_at', 'N/A')}")
+            st.write(f"**User ID:** {user.get('id', 'N/A')}")
         
         with col2:
             # Get user metrics
